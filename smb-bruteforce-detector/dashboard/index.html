@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="scan-token" content="__SCAN_TOKEN__">
+<title>Sentinel / SMB Detector</title>
+<link rel="stylesheet" href="/dashboard.css">
+<script src="/dashboard.js" defer></script>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <a href="#overview" class="brand" aria-label="Sentinel overview"><span class="brand-mark"><span></span></span><span><strong>SENTINEL</strong><small>SMB DETECTOR</small></span></a>
+    <div class="nav-caption">WORKSPACE</div>
+    <nav aria-label="Dashboard sections">
+      <a class="nav-link active" href="#overview"><span class="nav-icon">▦</span> Overview</a>
+      <a class="nav-link" href="#scan"><span class="nav-icon">◎</span> Run scan</a>
+      <a class="nav-link" href="#findings"><span class="nav-icon">◈</span> Findings <span class="nav-count" id="nav-count">—</span></a>
+      <a class="nav-link" href="#events"><span class="nav-icon">≡</span> Event explorer</a>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="local-card"><span class="online-dot"></span><div><strong>Local workspace</strong><p>Offline-capable · no cloud</p></div></div>
+      <div class="author">Anas Malkawi <span> / </span> Cybersecurity</div>
+    </div>
+  </aside>
+  <main>
+    <header class="topbar"><div class="crumb">Security operations <span>/</span> <b>SMB detection</b></div><div class="top-actions"><span class="local-label"><i></i> Local only</span><button id="export" class="button secondary" disabled>↓ Export JSON</button></div></header>
+    <section id="overview" class="overview">
+      <div class="page-title"><div><p class="eyebrow">WINDOWS SECURITY ANALYTICS</p><h1>Threat overview<span>.</span></h1><p class="subtitle">Investigate failed network logons and suspected brute-force patterns.</p></div><div class="scan-meta"><span>LAST SCAN</span><strong id="scan-time">Not scanned</strong><small id="source-label">No source selected</small></div></div>
+      <div class="hero" id="status-panel" data-status="idle">
+        <div class="hero-icon" id="status-icon">◈</div><div class="hero-copy"><p id="status-kicker">SCAN STATUS</p><h2 id="status-title">Ready to analyze</h2><p id="status-detail">Run a scan to inspect the selected data source.</p></div><div class="hero-status"><span class="status-pill" id="status-pill">READY</span><p id="exit-label">No result yet</p></div>
+      </div>
+      <div class="metrics" aria-label="Scan metrics">
+        <article class="metric"><div class="metric-label"><span>Failed network logons</span><span class="metric-symbol">≋</span></div><strong id="metric-events">—</strong><small id="metric-collected">Events analyzed</small></article>
+        <article class="metric"><div class="metric-label"><span>Suspicious patterns</span><span class="metric-symbol danger">◇</span></div><strong id="metric-findings">—</strong><small id="metric-threshold">Distinct counterpart threshold</small></article>
+        <article class="metric"><div class="metric-label"><span>Unique source IPs</span><span class="metric-symbol blue">⌁</span></div><strong id="metric-ips">—</strong><small>In analyzed network logons</small></article>
+        <article class="metric"><div class="metric-label"><span>Observed accounts</span><span class="metric-symbol purple">◎</span></div><strong id="metric-accounts">—</strong><small>Distinct accounts in scan</small></article>
+      </div>
+    </section>
+    <section class="analysis-grid">
+      <article class="panel scan-panel" id="scan"><div class="panel-header"><div><h2>New scan</h2><p>Choose a log source and detection settings.</p></div><span class="panel-icon">◎</span></div>
+        <div id="mode-group" class="modes" role="group" aria-label="Scan source">
+          <button class="mode active" data-mode="sample" aria-pressed="true">Sample</button><button class="mode" data-mode="csv" aria-pressed="false">CSV file</button><button class="mode" data-mode="live" aria-pressed="false">Live Windows</button>
+        </div>
+        <div id="mode-detail" class="source-description">Bundled synthetic data · safe for demonstration.</div>
+        <div id="file-wrap" class="field" hidden><label for="csv-file">Security log export (UTF-8 CSV)</label><input id="csv-file" type="file" accept=".csv,text/csv"><small>Maximum 5 MiB. Files stay on your computer.</small></div>
+        <div class="field-grid"><div class="field"><label for="threshold">Threshold</label><input type="number" id="threshold" min="1" max="10000" value="3"><small>Distinct accounts/IPs</small></div><div class="field"><label for="window">Activity window (min)</label><input type="number" id="window" min="1" max="525600" placeholder="All"><small>Relative to newest event</small></div></div>
+        <div class="field" id="max-wrap" hidden><label for="max-events">Maximum live events</label><input type="number" id="max-events" min="1" max="10000" value="200"></div>
+        <button id="scan-button" class="button primary"><span>▷</span> Run detection</button><p class="scan-note" id="scan-message" role="status" aria-live="polite">Uses the original Python correlation engine.</p>
+      </article>
+      <article class="panel chart-panel"><div class="panel-header"><div><h2>Most active sources</h2><p>Failed network logons by source IP.</p></div><span class="mini-label">TOP 5</span></div><div id="ip-chart" class="bars"><p class="empty">No scan data available.</p></div><div class="chart-footer"><span class="chart-dot"></span> Event volume <span class="divider-dot">·</span> <span>Alerting uses distinct counterparts, not raw volume.</span></div></article>
+    </section>
+    <section class="panel findings-panel" id="findings"><div class="panel-header"><div><h2>Detection findings</h2><p>Patterns meeting the selected distinct-counterpart threshold.</p></div><span class="mini-label" id="findings-count">—</span></div><div id="findings-list" class="findings-list"><p class="empty">Run a scan to see findings.</p></div></section>
+    <section class="panel events-panel" id="events"><div class="panel-header events-header"><div><h2>Event explorer</h2><p>Network logons included in the detection analysis.</p></div><div class="table-controls"><label for="event-search" class="sr-only">Search events</label><input id="event-search" type="search" placeholder="Search IP, account, time…"><label for="event-filter" class="sr-only">Filter events</label><select id="event-filter"><option value="all">All events</option><option value="matched">Related to findings</option></select></div></div>
+      <div class="table-wrap"><table><thead><tr><th>Timestamp</th><th>Account</th><th>Source IP</th><th>Logon type</th><th>Finding match</th></tr></thead><tbody id="event-rows"><tr><td colspan="5">Run a scan to view events.</td></tr></tbody></table></div>
+      <div class="table-footer"><span id="table-info">No events</span><div class="pager"><button class="button secondary" id="prev" disabled>← Previous</button><button class="button secondary" id="next" disabled>Next →</button></div></div>
+    </section>
+    <footer>Sentinel SMB detector · Local analysis only <span>Event 4625 / Network logon type 3</span></footer>
+  </main>
+</div>
+</body>
+</html>
