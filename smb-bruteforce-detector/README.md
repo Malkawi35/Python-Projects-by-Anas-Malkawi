@@ -2,6 +2,8 @@
 
 # Sentinel · SMB Brute-Force Detector
 
+[![Sentinel CI](https://github.com/Malkawi35/Python-Projects-by-Anas-Malkawi/actions/workflows/sentinel-ci.yml/badge.svg?branch=main)](https://github.com/Malkawi35/Python-Projects-by-Anas-Malkawi/actions/workflows/sentinel-ci.yml)
+
 A defensive Python tool that correlates failed Windows network logons and surfaces
 potential password-spray and brute-force patterns. Built for cybersecurity coursework
 and portfolio demonstration. **No external services, dependencies or API keys.**
